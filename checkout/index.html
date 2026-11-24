@@ -30,42 +30,50 @@ footer { margin-top: 28px; font-size: 14px; color: #555; }
 <header>
 <p class="eyebrow">Press &amp; Craft LLC</p>
 <h1>Press &amp; Craft Checkout</h1>
-<p class="intro">Review your cart below. When you are ready, use the button for each item to finish your order on Etsy. You will choose your size and add your personalization on Etsy, and you will pay on Etsy.</p>
+<p class="intro">Review your cart below. When you are ready, use the button for each item to finish your order on Etsy. On Etsy, choose the size shown here, add your personalization, and pay on Etsy.</p>
 </header>
 <section>
 <h2 id="cart-heading">Your cart</h2>
 <p id="cart-note">Choose an ornament below to finish your order on Etsy.</p>
 <ul id="cart-list" class="products">
 <li class="product" data-id="4572778812">
-<h3>Personalized School Spirit Ornament</h3>
+<h3>Personalized School Spirit Ornament, Custom Team Name Number, Shatterproof Keepsake</h3>
 <p>Custom team name and number, shatterproof keepsake.</p>
 <p class="price">From $24.95</p>
-<p>Sizes: Small 3 in $24.95, Medium 4 in $29.95, Large 4.7 in $34.95</p>
+<p class="size" hidden>Size: <span class="size-value"></span></p>
+<p class="sizes">Sizes: Small 3 in $24.95, Medium 4 in $29.95, Large 4.7 in $34.95</p>
 <p class="qty" hidden>Quantity: <span class="qty-value">1</span></p>
+<p class="line-total" hidden>Total: <span class="line-total-value"></span></p>
 <a class="button" href="https://www.etsy.com/listing/4572778812/personalized-school-spirit-ornament">Finish your order on Etsy</a>
 </li>
 <li class="product" data-id="4572776894">
-<h3>Personalized Coach Ornament</h3>
+<h3>Personalized Coach Ornament, Custom Teacher Name Christmas Gift, Shatterproof Keepsake</h3>
 <p>Custom teacher name Christmas gift, shatterproof keepsake.</p>
 <p class="price">From $24.95</p>
-<p>Sizes: Small 3 in $24.95, Medium 4 in $29.95, Large 4.7 in $34.95</p>
+<p class="size" hidden>Size: <span class="size-value"></span></p>
+<p class="sizes">Sizes: Small 3 in $24.95, Medium 4 in $29.95, Large 4.7 in $34.95</p>
 <p class="qty" hidden>Quantity: <span class="qty-value">1</span></p>
+<p class="line-total" hidden>Total: <span class="line-total-value"></span></p>
 <a class="button" href="https://www.etsy.com/listing/4572776894/personalized-coach-ornament-custom">Finish your order on Etsy</a>
 </li>
 <li class="product" data-id="4572774044">
-<h3>Personalized Family Christmas Ornament</h3>
+<h3>Personalized Family Christmas Ornament, Custom Name and Year, Shatterproof Keepsake</h3>
 <p>Custom name and year, shatterproof keepsake.</p>
 <p class="price">From $24.95</p>
-<p>Sizes: Small 3 in $24.95, Medium 4 in $29.95, Large 4.7 in $34.95</p>
+<p class="size" hidden>Size: <span class="size-value"></span></p>
+<p class="sizes">Sizes: Small 3 in $24.95, Medium 4 in $29.95, Large 4.7 in $34.95</p>
 <p class="qty" hidden>Quantity: <span class="qty-value">1</span></p>
+<p class="line-total" hidden>Total: <span class="line-total-value"></span></p>
 <a class="button" href="https://www.etsy.com/listing/4572774044/personalized-family-christmas-ornament">Finish your order on Etsy</a>
 </li>
 <li class="product" data-id="4540993233">
-<h3>Personalized Pet Ornament</h3>
+<h3>Personalized Pet Ornament, Custom Dog or Cat Name, Shatterproof Christmas Keepsake, Memorial Gift</h3>
 <p>Custom dog or cat name, shatterproof Christmas keepsake, memorial gift.</p>
 <p class="price">From $24.95</p>
-<p>Sizes: Small 3 in $24.95, Medium 4 in $29.95, Large 4.7 in $34.95</p>
+<p class="size" hidden>Size: <span class="size-value"></span></p>
+<p class="sizes">Sizes: Small 3 in $24.95, Medium 4 in $29.95, Large 4.7 in $34.95</p>
 <p class="qty" hidden>Quantity: <span class="qty-value">1</span></p>
+<p class="line-total" hidden>Total: <span class="line-total-value"></span></p>
 <a class="button" href="https://www.etsy.com/listing/4540993233/personalized-christmas-ornament-custom">Finish your order on Etsy</a>
 </li>
 </ul>
@@ -75,7 +83,7 @@ footer { margin-top: 28px; font-size: 14px; color: #555; }
 <ol>
 <li>Review the item or items in your cart.</li>
 <li>Tap Finish your order on Etsy for an item.</li>
-<li>On Etsy, choose your size, add your personalization, and complete payment.</li>
+<li>On Etsy, choose the size shown in your cart, add your personalization, and complete payment.</li>
 </ol>
 <p>Etsy checkout is per listing, so if your cart has more than one item, please finish each item on Etsy separately.</p>
 <p><a class="shop-link" href="https://www.etsy.com/shop/PressandCraftLLC">Visit the Press &amp; Craft shop on Etsy</a></p>
@@ -87,95 +95,145 @@ footer { margin-top: 28px; font-size: 14px; color: #555; }
 <script>
 (function () {
   var products = {
-    "4572778812": "https://www.etsy.com/listing/4572778812/personalized-school-spirit-ornament",
-    "4572776894": "https://www.etsy.com/listing/4572776894/personalized-coach-ornament-custom",
-    "4572774044": "https://www.etsy.com/listing/4572774044/personalized-family-christmas-ornament",
-    "4540993233": "https://www.etsy.com/listing/4540993233/personalized-christmas-ornament-custom"
+    "4572778812": { url: "https://www.etsy.com/listing/4572778812/personalized-school-spirit-ornament", title: "Personalized School Spirit Ornament, Custom Team Name Number, Shatterproof Keepsake" },
+    "4572776894": { url: "https://www.etsy.com/listing/4572776894/personalized-coach-ornament-custom", title: "Personalized Coach Ornament, Custom Teacher Name Christmas Gift, Shatterproof Keepsake" },
+    "4572774044": { url: "https://www.etsy.com/listing/4572774044/personalized-family-christmas-ornament", title: "Personalized Family Christmas Ornament, Custom Name and Year, Shatterproof Keepsake" },
+    "4540993233": { url: "https://www.etsy.com/listing/4540993233/personalized-christmas-ornament-custom", title: "Personalized Pet Ornament, Custom Dog or Cat Name, Shatterproof Christmas Keepsake, Memorial Gift" }
   };
-  var shop = "https://www.etsy.com/shop/PressandCraftLLC";
-  var list = document.getElementById("cart-list");
-  var note = document.getElementById("cart-note");
-  var items = {};
-  var order = [];
-  function addItem(id, quantity, explicit) {
-    if (!products[id]) { return; }
-    if (!items[id]) { items[id] = { quantity: 1, explicit: false }; order.push(id); }
-    if (quantity && quantity > 0) { items[id].quantity = quantity; }
-    if (explicit) { items[id].explicit = true; }
-  }
+  var sizes = {
+    "S": { label: "Small 3 in / 80 mm", price: 24.95 },
+    "M": { label: "Medium 4 in / 100 mm", price: 29.95 },
+    "L": { label: "Large 4.7 in / 120 mm", price: 34.95 }
+  };
+  function money(n) { return "$" + n.toFixed(2); }
   function decodeSafe(value) {
     try { return decodeURIComponent(value); } catch (e) { return value; }
   }
+  // Parse one "products" token such as "4572778812-L:4", "4572778812-L",
+  // "4572778812:4" or "4572778812". Returns { id, size, quantity, explicitQty }
+  // or null when the token is not one of our listings.
+  function parseToken(token) {
+    var m = String(token).trim().match(/^(\d+)(?:-([SML]))?(?::(\d+))?$/i);
+    if (!m || !products[m[1]]) { return null; }
+    var qty = m[3] ? parseInt(m[3], 10) : 1;
+    if (!qty || qty < 1) { qty = 1; }
+    return { id: m[1], size: m[2] ? m[2].toUpperCase() : null, quantity: qty, explicitQty: !!m[3] };
+  }
+  function addVariant(list, key, entry) {
+    var found = null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].key === key) { found = list[i]; break; }
+    }
+    if (found) {
+      found.quantity += entry.quantity;
+      found.explicitQty = found.explicitQty || entry.explicitQty;
+    } else {
+      list.push({ key: key, id: entry.id, size: entry.size, quantity: entry.quantity, explicitQty: entry.explicitQty });
+    }
+  }
+  var variants = [];
   try {
-    var raw = decodeSafe(window.location.search + " " + window.location.hash);
     var params = new URLSearchParams(window.location.search);
     var hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
     var productsValue = params.get("products") || hashParams.get("products") || params.get("product_ids") || params.get("product") || "";
-    var parsedJson = false;
+    var parsed = false;
     if (productsValue) {
       var decodedValue = decodeSafe(productsValue);
-      try {
-        var data = JSON.parse(decodedValue);
-        var entries = Array.isArray(data) ? data : (data && data.products ? data.products : [data]);
-        entries.forEach(function (entry) {
-          if (!entry) { return; }
-          var id = null;
-          var quantity = 1;
-          var explicitQty = false;
-          if (typeof entry === "string" || typeof entry === "number") { id = String(entry); }
-          else {
-            id = entry.id || entry.retailer_id || entry.product_id || entry.productId || entry.listing_id || null;
-            if (id) { id = String(id); }
-            if (entry.quantity) { quantity = parseInt(entry.quantity, 10); explicitQty = true; }
-            else if (entry.qty) { quantity = parseInt(entry.qty, 10); explicitQty = true; }
-          }
-          if (id && products[id]) { addItem(id, quantity, explicitQty); parsedJson = true; }
+      var isJson = decodedValue.trim().charAt(0) === "{" || decodedValue.trim().charAt(0) === "[";
+      if (isJson) {
+        try {
+          var data = JSON.parse(decodedValue);
+          var entries = Array.isArray(data) ? data : (data && data.products ? data.products : [data]);
+          entries.forEach(function (entry) {
+            if (!entry) { return; }
+            var item = null;
+            if (typeof entry === "string" || typeof entry === "number") { item = parseToken(entry); }
+            else {
+              var rawId = entry.id || entry.retailer_id || entry.product_id || entry.productId || entry.listing_id || null;
+              if (rawId) {
+                var sizeCode = entry.size || entry.variant || null;
+                if (sizeCode) { sizeCode = String(sizeCode).trim().charAt(0).toUpperCase(); if (!sizes[sizeCode]) { sizeCode = null; } }
+                var q = entry.quantity || entry.qty || 1;
+                q = parseInt(q, 10); if (!q || q < 1) { q = 1; }
+                var base = String(rawId).replace(/-[SML]$/i, "");
+                if (products[base]) { item = { id: base, size: sizeCode, quantity: q, explicitQty: !!(entry.quantity || entry.qty) }; }
+              }
+            }
+            if (item) { addVariant(variants, item.id + "|" + (item.size || ""), item); parsed = true; }
+          });
+        } catch (e) { parsed = false; }
+      }
+      if (!parsed) {
+        decodedValue.split(",").forEach(function (token) {
+          var item = parseToken(token);
+          if (item) { addVariant(variants, item.id + "|" + (item.size || ""), item); parsed = true; }
         });
-      } catch (e) { parsedJson = false; }
+      }
     }
-    if (!parsedJson) {
+    if (!parsed) {
+      // Fallback: the ids appear somewhere else in the URL (hash or raw query).
+      // Look for id, optionally followed by -SIZE and :QTY, e.g. "4572778812-L:4".
+      var raw = decodeSafe(window.location.search + " " + window.location.hash);
       Object.keys(products).forEach(function (id) {
-        var first = raw.indexOf(id);
-        if (first === -1) { return; }
-        var count = 0;
-        var pos = 0;
-        while (true) {
-          var found = raw.indexOf(id, pos);
-          if (found === -1) { break; }
-          count += 1;
-          pos = found + id.length;
+        var re = new RegExp(id + "(?:-([SML]))?(?::(\\d+))?", "gi");
+        var m;
+        while ((m = re.exec(raw)) !== null) {
+          var q = m[2] ? parseInt(m[2], 10) : 1;
+          if (!q || q < 1) { q = 1; }
+          addVariant(variants, id + "|" + (m[1] ? m[1].toUpperCase() : ""), { id: id, size: m[1] ? m[1].toUpperCase() : null, quantity: q, explicitQty: !!m[2] });
         }
-        var after = raw.slice(first + id.length, first + id.length + 80);
-        var quantity = 1;
-        var explicit = false;
-        var qtyMatch = after.match(/quantity[^0-9]{0,10}([1-9][0-9]*)/i) || after.match(/qty[^0-9]{0,10}([1-9][0-9]*)/i) || after.match(/^\s*[:xX]\s*([1-9][0-9]*)/);
-        if (qtyMatch) { quantity = parseInt(qtyMatch[1], 10); explicit = true; }
-        else if (count > 1) { quantity = count; explicit = true; }
-        addItem(id, quantity, explicit);
       });
-      order.sort(function (a, b) { return raw.indexOf(a) - raw.indexOf(b); });
     }
   } catch (e) {}
-  var allItems = list.querySelectorAll(".product");
-  if (order.length > 0) {
-    order.forEach(function (id) {
-      var el = list.querySelector('[data-id="' + id + '"]');
-      if (el) { list.appendChild(el); }
-    });
-    allItems.forEach(function (el) {
-      var id = el.getAttribute("data-id");
-      if (order.indexOf(id) === -1) { el.style.display = "none"; }
-      else {
-        var entry = items[id];
-        if (entry && entry.explicit && entry.quantity > 0) {
-          var qtyEl = el.querySelector(".qty");
-          var qtyValue = el.querySelector(".qty-value");
-          if (qtyEl && qtyValue) { qtyValue.textContent = String(entry.quantity); qtyEl.hidden = false; }
+  var list = document.getElementById("cart-list");
+  var note = document.getElementById("cart-note");
+  var templates = {};
+  Array.prototype.forEach.call(list.querySelectorAll(".product"), function (el) {
+    templates[el.getAttribute("data-id")] = el;
+  });
+  if (variants.length > 0) {
+    // Build one visible line per variant (same product in two sizes = two lines),
+    // in the order Meta sent them.
+    Object.keys(templates).forEach(function (id) { templates[id].style.display = "none"; });
+    var totalQty = 0;
+    variants.forEach(function (v) {
+      totalQty += v.quantity;
+      var tpl = templates[v.id];
+      if (!tpl) { return; }
+      var el = tpl.cloneNode(true);
+      el.style.display = "";
+      var heading = el.querySelector("h3");
+      if (heading) { heading.textContent = products[v.id].title; }
+      var priceEl = el.querySelector(".price");
+      var sizeEl = el.querySelector(".size");
+      var sizeValue = el.querySelector(".size-value");
+      var sizesEl = el.querySelector(".sizes");
+      var qtyEl = el.querySelector(".qty");
+      var qtyValue = el.querySelector(".qty-value");
+      var totalEl = el.querySelector(".line-total");
+      var totalValue = el.querySelector(".line-total-value");
+      if (v.size && sizes[v.size]) {
+        var s = sizes[v.size];
+        if (priceEl) { priceEl.textContent = money(s.price) + " each"; }
+        if (sizeEl && sizeValue) { sizeValue.textContent = s.label; sizeEl.hidden = false; }
+        if (sizesEl) { sizesEl.style.display = "none"; }
+      }
+      if (v.explicitQty && qtyEl && qtyValue) {
+        qtyValue.textContent = String(v.quantity);
+        qtyEl.hidden = false;
+        if (v.size && sizes[v.size] && totalEl && totalValue) {
+          totalValue.textContent = money(sizes[v.size].price * v.quantity) + (v.quantity > 1 ? " total for " + v.quantity : "");
+          totalEl.hidden = false;
         }
       }
+      list.appendChild(el);
     });
-    if (order.length === 1) { note.textContent = "Your cart has 1 item. Use the button below to finish your order on Etsy."; }
-    else { note.textContent = "Your cart has " + order.length + " items. Use the button for each item to finish your order on Etsy."; }
+    var lines = variants.length;
+    if (lines === 1) {
+      note.textContent = "Your cart has 1 product, " + totalQty + (totalQty === 1 ? " ornament" : " ornaments") + " total. Use the button below to finish your order on Etsy.";
+    } else {
+      note.textContent = "Your cart has " + lines + " products, " + totalQty + " ornaments total. Use the button for each item to finish your order on Etsy.";
+    }
   } else {
     note.textContent = "We did not find a specific item in your link, so here are all four personalized ornaments. Choose one to finish your order on Etsy.";
   }
