@@ -1,0 +1,134 @@
+# CI: gates PRs into main (and pushes to main) on the static site files.
+# Checks that index.html, checkout/index.html and 404.html exist, are not
+# empty, parse with Python's html.parser, contain <html> and <body>, and that
+# their inline scripts pass node --check. Checks that CNAME (GitHub Pages
+# custom domain) is checkout.pressandcraft.com. No browser tests.
+# Does not build or deploy anything; GitHub Pages serves the files as-is.
+# The job name "site-check" is used as a required status check. Keep it stable.
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Superseded PR runs are cancelled. Pushes to main get a unique group (run_id),
+# so they are never cancelled or replaced while queued.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  site-check:
+    name: site-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check CNAME
+        run: |
+          set -euo pipefail
+          expected="checkout.pressandcraft.com"
+          test -f CNAME || { echo "::error file=CNAME::CNAME is missing"; exit 1; }
+          actual="$(tr -d '[:space:]' < CNAME)"
+          if [ "$actual" != "$expected" ]; then
+            echo "::error file=CNAME::CNAME must contain ${expected}"
+            exit 1
+          fi
+          echo "CNAME is ${expected}"
+
+      # Uses the runner's system python3 (isolated mode, so modules in the
+      # checkout cannot shadow imports) and node for inline script syntax.
+      - name: Check HTML pages exist, parse, and have valid inline scripts
+        run: |
+          python3 -I - <<'PY'
+          import os
+          import shutil
+          import subprocess
+          import sys
+          import tempfile
+          from html.parser import HTMLParser
+
+          JS_TYPES = {"", "text/javascript", "application/javascript", "module"}
+
+          class PageParser(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=False)
+                  self.tags = set()
+                  self.scripts = []  # (type, source)
+                  self._script = None
+
+              def handle_starttag(self, tag, attrs):
+                  self.tags.add(tag)
+                  if tag == "script":
+                      a = dict(attrs)
+                      kind = (a.get("type") or "").strip().lower()
+                      self._script = None if "src" in a else [kind, []]
+
+              def handle_endtag(self, tag):
+                  if tag == "script" and self._script is not None:
+                      self.scripts.append((self._script[0], "".join(self._script[1])))
+                      self._script = None
+
+              def handle_data(self, data):
+                  if self._script is not None:
+                      self._script[1].append(data)
+
+          node = shutil.which("node")
+          if not node:
+              print("::warning::node not found; skipping inline script syntax check")
+
+          pages = ["index.html", "checkout/index.html", "404.html"]
+          failed = False
+          tmpdir = tempfile.mkdtemp()
+          for path in pages:
+              page_errors = []
+              def fail(msg):
+                  global failed
+                  print(f"::error file={path}::{path} {msg}")
+                  failed = True
+                  page_errors.append(msg)
+              if not os.path.isfile(path):
+                  fail("is missing")
+                  continue
+              try:
+                  with open(path, encoding="utf-8") as f:
+                      source = f.read()
+                  parser = PageParser()
+                  parser.feed(source)
+                  parser.close()
+              except Exception as exc:
+                  fail(f"failed to parse: {exc}")
+                  continue
+              if not source.strip():
+                  fail("is empty")
+                  continue
+              missing = [t for t in ("html", "body") if t not in parser.tags]
+              if missing:
+                  fail("lacks <" + ">, <".join(missing) + ">")
+                  continue
+              checked = 0
+              for i, (kind, code) in enumerate(parser.scripts):
+                  if kind not in JS_TYPES or not node:
+                      continue
+                  ext = ".mjs" if kind == "module" else ".js"
+                  js = os.path.join(tmpdir, f"{path.replace('/', '_')}.{i}{ext}")
+                  with open(js, "w", encoding="utf-8") as f:
+                      f.write(code)
+                  r = subprocess.run([node, "--check", js], capture_output=True, text=True)
+                  if r.returncode != 0:
+                      fail(f"inline script #{i + 1} has a syntax error:\n{r.stderr}")
+                  checked += 1
+              if not page_errors:
+                  print(f"{path} OK ({len(source)} chars, {checked} inline script(s) checked)")
+          sys.exit(1 if failed else 0)
+          PY
