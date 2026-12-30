@@ -1,0 +1,163 @@
+# CI: gates PRs into main (and pushes to main) on the static site files.
+# Checks that index.html, checkout/index.html and 404.html exist, are regular
+# files (no symlinks anywhere in the path), are not empty, parse with Python's
+# html.parser, contain <html> and <body>, have no unterminated <script>, and
+# that their inline scripts pass node --check (the job fails if node is not
+# available). Syntax errors report only the file and script number; node's
+# output is never printed, so source lines cannot leak into logs. Checks that
+# CNAME (GitHub Pages custom domain) is a regular file containing exactly one
+# line, checkout.pressandcraft.com, with an optional trailing newline.
+# No browser tests.
+# Does not build or deploy anything; GitHub Pages serves the files as-is.
+# The job name "site-check" is used as a required status check. Keep it stable.
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Superseded PR runs are cancelled. Pushes to main get a unique group (run_id),
+# so they are never cancelled or replaced while queued.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  site-check:
+    name: site-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check CNAME
+        run: |
+          set -euo pipefail
+          expected="checkout.pressandcraft.com"
+          if [ -L CNAME ]; then
+            echo "::error file=CNAME::CNAME must not be a symlink"
+            exit 1
+          fi
+          test -f CNAME || { echo "::error file=CNAME::CNAME is missing"; exit 1; }
+          # Byte-exact: the domain alone, optionally followed by one "\n".
+          if ! printf '%s\n' "$expected" | cmp -s - CNAME \
+             && ! printf '%s' "$expected" | cmp -s - CNAME; then
+            echo "::error file=CNAME::CNAME must be exactly one line: ${expected}"
+            exit 1
+          fi
+          echo "CNAME is ${expected}"
+
+      # Uses the runner's system python3 (isolated mode, so modules in the
+      # checkout cannot shadow imports) and node for inline script syntax.
+      - name: Check HTML pages exist, parse, and have valid inline scripts
+        run: |
+          python3 -I - <<'PY'
+          import os
+          import shutil
+          import subprocess
+          import sys
+          import tempfile
+          from html.parser import HTMLParser
+
+          JS_TYPES = {"", "text/javascript", "application/javascript", "module"}
+
+          class PageParser(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=False)
+                  self.tags = set()
+                  self.scripts = []  # (type, source)
+                  self._script = None
+                  self.open_script = False  # inside any <script>, even src=
+
+              def handle_starttag(self, tag, attrs):
+                  self.tags.add(tag)
+                  if tag == "script":
+                      self.open_script = True
+                      a = dict(attrs)
+                      kind = (a.get("type") or "").strip().lower()
+                      self._script = None if "src" in a else [kind, []]
+
+              def handle_endtag(self, tag):
+                  if tag == "script":
+                      self.open_script = False
+                      if self._script is not None:
+                          self.scripts.append((self._script[0], "".join(self._script[1])))
+                          self._script = None
+
+              def handle_data(self, data):
+                  if self._script is not None:
+                      self._script[1].append(data)
+
+          node = shutil.which("node")
+          if not node:
+              print("::error::node not found; inline script syntax cannot be checked")
+              sys.exit(1)
+
+          def symlink_in_path(path):
+              parts = path.split("/")
+              return any(os.path.islink("/".join(parts[:i]))
+                         for i in range(1, len(parts) + 1))
+
+          pages = ["index.html", "checkout/index.html", "404.html"]
+          failed = False
+          tmpdir = tempfile.mkdtemp()
+          for path in pages:
+              page_errors = []
+              def fail(msg):
+                  global failed
+                  print(f"::error file={path}::{path} {msg}")
+                  failed = True
+                  page_errors.append(msg)
+              if symlink_in_path(path):
+                  fail("must not be or be under a symlink")
+                  continue
+              if not os.path.isfile(path):
+                  fail("is missing")
+                  continue
+              try:
+                  with open(path, encoding="utf-8") as f:
+                      source = f.read()
+                  parser = PageParser()
+                  parser.feed(source)
+                  parser.close()
+              except Exception as exc:
+                  fail(f"failed to parse: {exc}")
+                  continue
+              if not source.strip():
+                  fail("is empty")
+                  continue
+              missing = [t for t in ("html", "body") if t not in parser.tags]
+              if missing:
+                  fail("lacks <" + ">, <".join(missing) + ">")
+                  continue
+              if parser.open_script:
+                  fail("has an unterminated <script>")
+                  continue
+              checked = 0
+              for i, (kind, code) in enumerate(parser.scripts):
+                  if kind not in JS_TYPES:
+                      continue
+                  ext = ".mjs" if kind == "module" else ".js"
+                  js = os.path.join(tmpdir, f"{path.replace('/', '_')}.{i}{ext}")
+                  with open(js, "w", encoding="utf-8") as f:
+                      f.write(code)
+                  # node's output can quote the offending source line, so it is
+                  # discarded; only the file and script number are reported.
+                  r = subprocess.run([node, "--check", js],
+                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                  if r.returncode != 0:
+                      fail(f"inline script #{i + 1} has a syntax error")
+                  checked += 1
+              if not page_errors:
+                  print(f"{path} OK ({len(source)} chars, {checked} inline script(s) checked)")
+          sys.exit(1 if failed else 0)
+          PY
